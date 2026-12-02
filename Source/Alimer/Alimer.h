@@ -10,6 +10,7 @@
 //#include <Alimer/Core/Span.h>
 #include <Alimer/Core/Log.h>
 #include <Alimer/Core/Memory.h>
+#include <Alimer/Core/JobSystem.h>
 #include <Alimer/Core/OperatingSystem.h>
 #include <Alimer/Core/OperatingSystem.h>
 #include <Alimer/Core/DynamicLibrary.h>

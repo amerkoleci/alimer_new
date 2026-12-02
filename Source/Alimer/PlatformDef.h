@@ -128,7 +128,7 @@
 #    undef ALIMER_PLATFORM_XBOX_ONE
 #    define ALIMER_PLATFORM_XBOX_ONE 1
 #    define ALIMER_PLATFORM_NAME "XboxOne"
-#elif defined(_WIN32) || defined(_WIN64)
+#elif defined(_WIN32)
 #   include <winapifamily.h>
 #   undef ALIMER_PLATFORM_FAMILY_DESKTOP
 #   define ALIMER_PLATFORM_FAMILY_DESKTOP 1

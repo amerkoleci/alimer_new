@@ -3,6 +3,7 @@
 
 #include "Alimer/Core/Assert.h"
 #include "Alimer/Core/Log.h"
+#include "Alimer/Core/JobSystem.h"
 #include "Alimer/Application.h"
 #include "Alimer/Platform/Platform.h"
 #include <thread>
@@ -27,7 +28,7 @@ Application::Application(Platform* platform)
 {
     ALIMER_ASSERT_MSG(s_Instance == nullptr, "Cannot create more than one Application");
     Log::Init();
-    //JobSystem::Initialize();
+    JobSystem::Initialize();
     mainThreadId = std::this_thread::get_id();
 
     s_Instance = this;
@@ -36,13 +37,17 @@ Application::Application(Platform* platform)
 Application::~Application()
 {
     Log::Shutdown();
-    //JobSystem::Shutdown();
+    JobSystem::Shutdown();
     SafeDelete(_platform);
     s_Instance = nullptr;
 }
 
 void Application::Run()
 {
+    ALIMER_ASSERT_MSG(!_running, "The Application is already running");
+    ALIMER_ASSERT_MSG(!_exiting, "The Application is already exiting");
+    mainThreadId = std::this_thread::get_id();
+
     // Allow config override.
     Setup();
 
@@ -51,6 +56,23 @@ void Application::Run()
     {
         LOGF("Failed to initialize platform");
         return;
+    }
+
+    // Run main loop now
+    _platform->RunMainLoop();
+}
+
+void Application::Tick()
+{
+    // Implement tick logic here
+}
+
+void Application::RequestExit()
+{
+    if (_running && !_exiting)
+    {
+        _platform->RequestExit();
+        _exiting = true;
     }
 }
 

@@ -18,8 +18,8 @@ namespace Alimer
         Version() noexcept = default;
 
         Version(int32_t major_, int32_t minor_) noexcept
-            : major(Math::Max(major_, 0))
-            , minor(Math::Max(minor_, 0))
+            : major(Max(major_, 0))
+            , minor(Max(minor_, 0))
             , build(-1)
             , revision(-1)
         {
@@ -27,19 +27,19 @@ namespace Alimer
         }
 
         Version(int32_t major_, int32_t minor_, int32_t build_) noexcept
-            : major(Math::Max(major_, 0))
-            , minor(Math::Max(minor_, 0))
-            , build(Math::Max(build_, 0))
+            : major(Max(major_, 0))
+            , minor(Max(minor_, 0))
+            , build(Max(build_, 0))
             , revision(-1)
         {
 
         }
 
         Version(int32_t major_, int32_t minor_, int32_t build_, int32_t revision_) noexcept
-            : major(Math::Max(major_, 0))
-            , minor(Math::Max(minor_, 0))
-            , build(Math::Max(build_, 0))
-            , revision(Math::Max(revision_, 0))
+            : major(Max(major_, 0))
+            , minor(Max(minor_, 0))
+            , build(Max(build_, 0))
+            , revision(Max(revision_, 0))
         {
 
         }

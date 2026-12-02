@@ -22,14 +22,6 @@ namespace Alimer::Math
     inline constexpr float kEpsilon = 1.0e-6f;
     inline constexpr float kFloatMax = 3.402823466e38f;
 
-    //---------------------------------------------
-    // Basic comparisons
-    //---------------------------------------------
-    template <typename T> [[nodiscard]] constexpr T Abs(T v) { return (v >= 0) ? v : -v; }
-    template <typename T> [[nodiscard]] constexpr T Min(T a, T b) { return (a < b) ? a : b; }
-    template <typename T> [[nodiscard]] constexpr T Max(T a, T b) { return (a < b) ? b : a; }
-    template <typename T> [[nodiscard]] constexpr T Clamp(T arg, T lo, T hi) { return (arg < lo) ? lo : (arg < hi) ? arg : hi; }
-
     [[nodiscard]] inline bool IsFinite(float value) { return std::isfinite(value); }
 
     /// Check whether a floating point value is positive or negative infinity.

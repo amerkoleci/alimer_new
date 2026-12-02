@@ -4,6 +4,7 @@
 #pragma once
 
 #include "Alimer/Core/RefCounted.h"
+#include "Alimer/Core/Signal.h"
 
 namespace Alimer
 {
@@ -30,6 +31,12 @@ namespace Alimer
         /// Setups all subsystem and run's platform main loop.
         void Run();
 
+        /// Tick one frame.
+        void Tick();
+
+        /// Request exit application.
+        void RequestExit();
+
     protected:
         /// Constructor.
         Application(Platform* platform = nullptr);
@@ -40,6 +47,8 @@ namespace Alimer
     protected:
         Platform* _platform{ nullptr };
         ApplicationOptions _options{};
+        bool _running{ false };
+        bool _exiting{ false };
 
     private:
         static Application* s_Instance;

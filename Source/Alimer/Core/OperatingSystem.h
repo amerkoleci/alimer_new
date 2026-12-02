@@ -81,7 +81,11 @@ namespace Alimer
         /// Check for the Mac Catalyst version (iOS version as presented in Apple documentation) with a >= version comparison. Used to guard APIs that were added in the given Mac Catalyst release.
         [[nodiscard]] static bool IsMacCatalystVersionAtLeast(int32_t major, int32_t minor = 0, int32_t build = 0);
 
-        [[nodiscard]] static uint32_t GetNumPhysicalCPUs();
+        /// Return the number of physical CPU cores.
+        [[nodiscard]] static uint32 GetNumPhysicalCPUs();
+
+        /// Return the number of logical CPUs (different from physical if hyperthreading is used).
+        [[nodiscard]] static uint32 GetNumLogicalCPUs();
 
     private:
         [[nodiscard]] static bool IsOSVersionAtLeast(int32_t major, int32_t minor, int32_t build, int32_t revision);

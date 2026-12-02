@@ -3,10 +3,12 @@
 
 #pragma once
 
-#include "Alimer/Core/Base.h"
+#include "Alimer/Platform/PlatformTypes.h"
 
 namespace Alimer
 {
+    class Window;
+
     class ALIMER_API Platform
     {
     public:
@@ -19,8 +21,17 @@ namespace Alimer
         [[nodiscard]] static Platform* CreateDefault();
 
         virtual bool Initialize(const String& name) = 0;
+        virtual void RunMainLoop() = 0;
+        virtual void RequestExit();
+
+        /// Get platform capabilities.
+        [[nodiscard]] virtual PlatformCapabilities GetCapabilities() const noexcept = 0;
+
+        [[nodiscard]] virtual std::unique_ptr<Window> CreateWindow(const WindowDesc& desc) = 0;
 
     protected:
         Platform() = default;
+
+        bool _exitRequested{ false };
     };
 }

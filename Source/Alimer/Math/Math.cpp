@@ -4,7 +4,7 @@
 #include "Alimer/Math/Math.h"
 #include <bit>
 
-#if __has_include(<stdfloat>)
+#if (__cplusplus >= 202302L)
 #include <stdfloat>
 #endif
 

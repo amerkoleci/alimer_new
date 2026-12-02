@@ -4,3 +4,8 @@
 #include "Alimer/Platform/Platform.h"
 
 using namespace Alimer;
+
+void Platform::RequestExit()
+{
+    _exitRequested = true;
+}

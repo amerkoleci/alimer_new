@@ -5,7 +5,7 @@
 #include "Alimer/Core/Assert.h"
 #include "Alimer/Math/Math.h"
 
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(_WIN32)
 #include "Alimer/Platform/Win32/WindowsPlatform.h"
 typedef LONG(WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
 #elif defined(__ANDROID__)
@@ -63,7 +63,7 @@ Version OperatingSystem::GetOSVersion()
     {
 #if defined(__EMSCRIPTEN__)
         osVersion = Version(1, 0, 0, 0);
-#elif defined(_WIN32) || defined(_WIN64)
+#elif defined(_WIN32)
         HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
         if (hNtdll) {
             RtlGetVersionPtr fnRtlGetVersion =
@@ -137,7 +137,7 @@ Version OperatingSystem::GetOSVersion()
 
 bool OperatingSystem::IsWindows()
 {
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(_WIN32)
     return true;
 #else
     return false;
@@ -261,33 +261,46 @@ bool OperatingSystem::IsOSVersionAtLeast(int32_t major, int32_t minor, int32_t b
 }
 
 
-uint32_t OperatingSystem::GetNumPhysicalCPUs()
+uint32 OperatingSystem::GetNumPhysicalCPUs()
 {
-    uint32_t cpuCount = 0;
+    uint32 cpuCount = 0;
 #if defined(__EMSCRIPTEN__)
     cpuCount = std::thread::hardware_concurrency();
-    return cpuCount;
+    return Max(1u, cpuCount);
 #elif defined(_WIN32)
     DWORD bufferSize = 0;
-    GetLogicalProcessorInformation(nullptr, &bufferSize);
+    GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &bufferSize);
     if (GetLastError() == ERROR_INSUFFICIENT_BUFFER)
     {
-        const size_t entryCount = bufferSize / sizeof(SYSTEM_LOGICAL_PROCESSOR_INFORMATION);
-        std::vector<SYSTEM_LOGICAL_PROCESSOR_INFORMATION> entries(entryCount);
-        if (GetLogicalProcessorInformation(entries.data(), &bufferSize))
+        std::vector<uint8_t> buffer(bufferSize);
+        if (GetLogicalProcessorInformationEx(RelationProcessorCore, reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buffer.data()), &bufferSize))
         {
-            for (const auto& entry : entries)
+            size_t offset = 0;
+            while (offset < bufferSize)
             {
-                if (entry.Relationship == RelationProcessorCore)
+                auto* info = reinterpret_cast<PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX>(buffer.data() + offset);
+                if (info->Relationship == RelationProcessorCore)
                     cpuCount++;
+                offset += info->Size;
             }
         }
     }
 #endif
 
-    // This is as good as it gets on remaining platforms.
     if (cpuCount == 0)
         cpuCount = std::thread::hardware_concurrency();
 
-    return Math::Max(1u, cpuCount);
+    return Max(1u, cpuCount);
+}
+
+uint32 OperatingSystem::GetNumLogicalCPUs()
+{
+    uint32 cpuCount = 0;
+#if defined(_WIN32)
+    cpuCount = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+#else
+    cpuCount = std::thread::hardware_concurrency();
+#endif
+
+    return Max(1u, cpuCount);
 }
