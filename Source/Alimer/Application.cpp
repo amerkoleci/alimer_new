@@ -75,6 +75,12 @@ void Application::Run()
                 case PlatformEventType::Quit:
                     _running = false;
                     break;
+                case PlatformEventType::KeyDown:
+                    if (evt.key.code == KeyCode::Escape)
+                    {
+                        _running = false;
+                    }
+                    break;
             }
         }
 

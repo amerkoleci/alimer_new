@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Alimer/Core/RefCounted.h"
+#include "Alimer/Core/Object.h"
 #include "Alimer/Core/Signal.h"
 #include "Alimer/Platform/PlatformTypes.h"
 
@@ -19,8 +19,10 @@ namespace Alimer
     };
 
     /// Class that provides graphics initialization, application logic, and rendering code.
-    class ALIMER_API Application : public RefCounted
+    class ALIMER_API Application : public Object
     {
+        ALIMER_OBJECT(Application, Object);
+
     public:
         /// Destructor.
         virtual ~Application();

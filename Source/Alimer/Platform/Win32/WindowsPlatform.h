@@ -49,9 +49,6 @@
 #ifdef GetObject
 #    undef GetObject
 #endif
-#ifdef LoadLibrary
-#    undef LoadLibrary
-#endif
 
 #include <string>
 #include <string_view>

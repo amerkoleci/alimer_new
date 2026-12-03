@@ -71,6 +71,14 @@ elseif (NOT (ANDROID OR WINDOWS_STORE))
     define_engine_source_files(Platform/SDL NO_INSTALL)
 endif ()
 
+# RHI Backends
+if (ALIMER_RHI_VULKAN)
+    define_engine_source_files(RHI/Vulkan NO_INSTALL)
+endif()
+
+if (ALIMER_RHI_D3D12)
+    define_engine_source_files(RHI/D3D12 NO_INSTALL)
+endif()
 
 group_sources()
 
@@ -256,7 +264,17 @@ endif ()
 
 if (ALIMER_RHI_VULKAN)
     target_link_libraries(${TARGET_NAME} PRIVATE vma)
-endif (ALIMER_RHI_VULKAN)
+
+    # Test packages availability ("find_package" works only for X11)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        find_path(XLIB_HEADERS NAMES "X11/Xlib.h")
+        #find_path(WAYLAND_HEADERS NAMES "wayland-client.h")
+
+        if (XLIB_HEADERS)
+            target_compile_definitions(${TARGET_NAME} PRIVATE VK_USE_PLATFORM_XLIB_KHR)
+        endif()
+    endif()
+endif ()
 
 if (ALIMER_RHI_D3D12)
     target_link_libraries(${TARGET_NAME} PRIVATE d3d12ma)
