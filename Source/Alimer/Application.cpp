@@ -6,6 +6,7 @@
 #include "Alimer/Core/JobSystem.h"
 #include "Alimer/Application.h"
 #include "Alimer/Platform/Platform.h"
+#include "Alimer/Platform/Window.h"
 #include <thread>
 
 using namespace Alimer;
@@ -38,6 +39,7 @@ Application::~Application()
 {
     Log::Shutdown();
     JobSystem::Shutdown();
+    _mainWindow.reset();
     SafeDelete(_platform);
     s_Instance = nullptr;
 }
@@ -58,8 +60,30 @@ void Application::Run()
         return;
     }
 
-    // Run main loop now
-    _platform->RunMainLoop();
+    _mainWindow = _platform->CreateWindow(_options.mainWindowSettings);
+    _mainWindow->Show();
+    _running = true;
+    while (_running)
+    {
+        PlatformEvent evt{};
+
+        if (_platform->PoolEvent(evt))
+        {
+            // Process event
+            switch (evt.type)
+            {
+                case PlatformEventType::Quit:
+                    _running = false;
+                    break;
+            }
+        }
+
+        if (!_running)
+            break;
+
+        // Tick one frame
+        Tick();
+    }
 }
 
 void Application::Tick()

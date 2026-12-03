@@ -38,6 +38,69 @@ namespace
                 break;
         }
     }
+
+    inline WindowEventType ToWindowEventType(Uint32 value)
+    {
+        switch (value)
+        {
+            case SDL_EVENT_WINDOW_SHOWN:
+                return WindowEventType::Shown;
+            case SDL_EVENT_WINDOW_HIDDEN:
+                return WindowEventType::Hidden;
+            case SDL_EVENT_WINDOW_EXPOSED:
+                return WindowEventType::Exposed;
+            case SDL_EVENT_WINDOW_MOVED:
+                return WindowEventType::Moved;
+            case SDL_EVENT_WINDOW_RESIZED:
+                return WindowEventType::Resized;
+            case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                return WindowEventType::PixelSizeChanged;
+            case SDL_EVENT_WINDOW_MAXIMIZED:
+                return WindowEventType::Maximized;
+            case SDL_EVENT_WINDOW_MINIMIZED:
+                return WindowEventType::Minimized;
+            case SDL_EVENT_WINDOW_RESTORED:
+                return WindowEventType::Restored;
+            case SDL_EVENT_WINDOW_MOUSE_ENTER:
+                return WindowEventType::MouseEnter;
+            case SDL_EVENT_WINDOW_MOUSE_LEAVE:
+                return WindowEventType::MouseLeave;
+            case SDL_EVENT_WINDOW_FOCUS_GAINED:
+                return WindowEventType::FocusGained;
+            case SDL_EVENT_WINDOW_FOCUS_LOST:
+                return WindowEventType::FocusLost;
+            case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                return WindowEventType::CloseRequested;
+        }
+
+        return WindowEventType::None;
+    }
+
+    inline PlatformEvent ToPlatformEvent(const SDL_Event& sdlEvent) 
+    {
+        PlatformEvent evt{};
+        switch (sdlEvent.type)
+        {
+            case SDL_EVENT_QUIT:
+                evt.type = PlatformEventType::Quit;
+                break;
+            default:
+                if (sdlEvent.type >= SDL_EVENT_WINDOW_FIRST && sdlEvent.type <= SDL_EVENT_WINDOW_LAST)
+                {
+                    evt.type = PlatformEventType::Window;
+                    evt.window.window_id = sdlEvent.window.windowID;
+                    evt.window.type = ToWindowEventType(sdlEvent.type);
+                    evt.window.data1 = sdlEvent.window.data1;
+                    evt.window.data2 = sdlEvent.window.data2;
+                }
+                else
+                {
+                    evt.type = PlatformEventType::None;
+                }
+        }
+
+        return evt;
+    }
 }
 
 SDLPlatform::SDLPlatform()
@@ -59,11 +122,11 @@ SDLPlatform::~SDLPlatform()
     _initialized = false;
 }
 
-bool SDLPlatform::Initialize(const String& name)
+bool SDLPlatform::Initialize(StringView name)
 {
     if (!name.empty())
     {
-        SDL_SetHint(SDL_HINT_APP_NAME, name.c_str());
+        SDL_SetHint(SDL_HINT_APP_NAME, name.data());
     }
 
     // Init SDL
@@ -103,133 +166,22 @@ bool SDLPlatform::Initialize(const String& name)
     return true;
 }
 
-void SDLPlatform::RunMainLoop()
+bool SDLPlatform::PoolEvent(PlatformEvent& evt) noexcept
 {
-    _exitRequested = false;
-    while (!_exitRequested)
+    // Pump events first
+    SDL_Event sdlEvent{};
+    while (SDL_PollEvent(&sdlEvent) != 0)
     {
-        SDL_Event event;
-        while (SDL_PollEvent(&event))
-        {
-            switch (event.type)
-            {
-                case SDL_EVENT_QUIT:
-                    _exitRequested = true;
-                    break;
-                case SDL_EVENT_TERMINATING:
-                    //ev.type = events::app_terminating;
-                    break;
-                case SDL_EVENT_LOW_MEMORY:
-                    //ev.type = events::app_low_memory;
-                    break;
-                case SDL_EVENT_WILL_ENTER_BACKGROUND:
-                    //ev.type = events::app_will_enter_background;
-                    break;
-                case SDL_EVENT_DID_ENTER_BACKGROUND:
-                    //ev.type = events::app_did_enter_background;
-                    break;
-                case SDL_EVENT_WILL_ENTER_FOREGROUND:
-                    //ev.type = events::app_will_enter_foreground;
-                    break;
-                case SDL_EVENT_DID_ENTER_FOREGROUND:
-                    //ev.type = events::app_did_enter_foreground;
-                    break;
-                case SDL_EVENT_DISPLAY_ORIENTATION:
-                    //ev.type = events::display_orientation;
-                    break;
-                case SDL_EVENT_DISPLAY_ADDED:
-                    //ev.type = events::display_connected;
-                    break;
-                case SDL_EVENT_DISPLAY_REMOVED:
-                    //ev.type = events::display_disconnected;
-                    break;
-                case SDL_EVENT_DISPLAY_MOVED:
-                    //ev.type = events::display_moved;
-                    break;
-                case SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED:
-                    //ev.type = events::display_content_scale_changed;
-                    break;
-                case SDL_EVENT_KEY_DOWN:
-                case SDL_EVENT_KEY_UP:
-#if defined(_DEBUG)
-                    if (event.key.scancode == SDL_SCANCODE_ESCAPE)
-                    {
-                        _exitRequested = true;
-                    }
-#endif
-                    break;
-                case SDL_EVENT_TEXT_INPUT:
-                    //ev.type = events::text_input;
-                    //ev.text.window_id = e.text.windowID;
-                    //ev.text.text = e.text.text;
-                    break;
-                case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                case SDL_EVENT_MOUSE_BUTTON_UP:
-                    break;
-                case SDL_EVENT_MOUSE_MOTION:
-                    break;
-
-                case SDL_EVENT_MOUSE_WHEEL:
-                    break;
-                case SDL_EVENT_FINGER_DOWN:
-                    //ev.type = events::finger_down;
-                    break;
-                case SDL_EVENT_FINGER_UP:
-                    //ev.type = events::finger_up;
-                    break;
-                case SDL_EVENT_FINGER_MOTION:
-                    //ev.type = events::finger_motion;
-                    break;
-                case SDL_EVENT_CLIPBOARD_UPDATE:
-                    //ev.type = events::clipboard_update;
-                    break;
-                case SDL_EVENT_DROP_FILE:
-                    //ev.type = events::drop_file;
-                    //ev.drop.window_id = e.drop.windowID;
-                    //if (e.drop.file != nullptr)
-                    //{
-                    //    ev.drop.file = e.drop.file;
-                    //    SDL_free(e.drop.file);
-                    //}
-                    break;
-                default:
-                    if (event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST)
-                    {
-#if TODO
-                        // Window events.
-                        if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
-                            event.window.windowID == _mainWindow->GetId())
-                        {
-                            _exitRequested = true;
-                        }
-                        else
-                        {
-                            if (event.type == SDL_EVENT_WINDOW_RESIZED)
-                            {
-                                //mainWindow->OnResized(event.window.data1, event.window.data2);
-                                _mainWindow->OnResized();
-                            }
-                        }
-#endif // TODO
-
-                    }
-                    break;
-            }
-        }
-
-        if (_exitRequested)
-        {
-            break;
-        }
-
-        // Tick one frame
-        //Tick();
+        PlatformEvent evt = ToPlatformEvent(sdlEvent);
+        PushEvent(std::move(evt));
     }
+
+    return PopEvent(evt);
 }
 
-std::unique_ptr<Window> SDLPlatform::CreateWindow(const WindowDesc& desc)
+std::unique_ptr<Window> SDLPlatform::CreateWindow(const WindowSettings& settings)
 {
-    bool fullscreen = CheckBitsAny(desc.flags, WindowFlags::Fullscreen) || CheckBitsAny(desc.flags, WindowFlags::ExclusiveFullscreen);
+    bool fullscreen = CheckBitsAny(settings.flags, WindowFlags::Fullscreen) || CheckBitsAny(settings.flags, WindowFlags::ExclusiveFullscreen);
 
     SDL_WindowFlags windowFlags = SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
 
@@ -239,34 +191,40 @@ std::unique_ptr<Window> SDLPlatform::CreateWindow(const WindowDesc& desc)
     }
     else
     {
-        if (CheckBitsAny(desc.flags, WindowFlags::Borderless))
+        if (CheckBitsAny(settings.flags, WindowFlags::Borderless))
             windowFlags |= SDL_WINDOW_BORDERLESS;
 
-        if (CheckBitsAny(desc.flags, WindowFlags::Resizable))
+        if (CheckBitsAny(settings.flags, WindowFlags::Resizable))
             windowFlags |= SDL_WINDOW_RESIZABLE;
 
-        if (CheckBitsAny(desc.flags, WindowFlags::Maximized))
+        if (CheckBitsAny(settings.flags, WindowFlags::Maximized))
             windowFlags |= SDL_WINDOW_MAXIMIZED;
 
-        if (CheckBitsAny(desc.flags, WindowFlags::AlwaysOnTop))
+        if (CheckBitsAny(settings.flags, WindowFlags::AlwaysOnTop))
             windowFlags |= SDL_WINDOW_ALWAYS_ON_TOP;
 
-        if (CheckBitsAny(desc.flags, WindowFlags::Transparent))
+        if (CheckBitsAny(settings.flags, WindowFlags::Transparent))
             windowFlags |= SDL_WINDOW_TRANSPARENT;
     }
 
-    SDL_Window* window = SDL_CreateWindow(desc.title.c_str(),
-        static_cast<int>(desc.width),
-        static_cast<int>(desc.height),
+    SDL_Window* window = SDL_CreateWindow(
+        settings.title.empty() ? "Alimer" : settings.title.data(),
+        static_cast<int>(settings.width),
+        static_cast<int>(settings.height),
         windowFlags
     );
     if (window == nullptr)
     {
-        //throw std::runtime_error(fmt::format("Alimer: SDL_CreateWindow Failed: {}", SDL_GetError()));
+        LOGE("Alimer: SDL_CreateWindow Failed: {}", SDL_GetError());
         return nullptr;
     }
 
     return std::make_unique<SDLWindow>(window);
+}
+
+bool SDLPlatform::OpenUrl(StringView url) noexcept
+{
+    return SDL_OpenURL(url.data());
 }
 
 bool SDLPlatform::OnWatchedEvent(void* userdata, SDL_Event* event)
@@ -274,8 +232,6 @@ bool SDLPlatform::OnWatchedEvent(void* userdata, SDL_Event* event)
     SDLPlatform& platform = *static_cast<SDLPlatform*>(userdata);
     return true;
 }
-
-
 
 Platform* Platform::CreateDefault()
 {

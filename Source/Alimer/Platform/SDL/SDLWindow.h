@@ -14,10 +14,12 @@ namespace Alimer
         SDLWindow(SDL_Window* window);
         ~SDLWindow() override;
 
-        uint32_t GetId() const noexcept override { return _id; }
+        uint32 GetId() const noexcept override { return _id; }
+        void Show() override;
+        void Hide() override;
 
     private:
         SDL_Window* _window;
-        uint32_t _id;
+        uint32 _id;
     };
 }

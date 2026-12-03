@@ -5,15 +5,17 @@
 
 #include "Alimer/Core/RefCounted.h"
 #include "Alimer/Core/Signal.h"
+#include "Alimer/Platform/PlatformTypes.h"
 
 namespace Alimer
 {
-    class Platform;
-
     struct ApplicationOptions final
     {
         /// Application name.
-        String name = "Alimer";
+        StringView name = "Alimer";
+
+        /// Main application window settings.
+        WindowSettings mainWindowSettings {};
     };
 
     /// Class that provides graphics initialization, application logic, and rendering code.
@@ -37,6 +39,15 @@ namespace Alimer
         /// Request exit application.
         void RequestExit();
 
+        /// Get platform instance.
+        [[nodiscard]] Platform* GetPlatform() const noexcept { return _platform; }
+
+        /// Get application options.
+        [[nodiscard]] const ApplicationOptions& GetOptions() const noexcept { return _options; }
+
+        /// Get main window.
+        [[nodiscard]] Window* GetMainWindow() const noexcept { return _mainWindow.get(); }
+
     protected:
         /// Constructor.
         Application(Platform* platform = nullptr);
@@ -49,6 +60,7 @@ namespace Alimer
         ApplicationOptions _options{};
         bool _running{ false };
         bool _exiting{ false };
+        std::unique_ptr<Window> _mainWindow;
 
     private:
         static Application* s_Instance;

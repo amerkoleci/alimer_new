@@ -7,6 +7,10 @@
 
 namespace Alimer
 {
+    /* Forward declarations */
+    class Window;
+    class Platform;
+
     enum class PlatformCapabilities : uint32_t
     {
         None = 0,
@@ -34,13 +38,57 @@ namespace Alimer
 
     constexpr static const int32 WindowPositionCentered = Limits<int32>::Max;
 
-    struct ALIMER_API WindowDesc
+    struct ALIMER_API WindowSettings final
     {
-        String title;
+        StringView title = "Alimer";
         int32 x = WindowPositionCentered;
         int32 y = WindowPositionCentered;
         int32 width = 1280;
         int32 height = 720;
         WindowFlags flags = WindowFlags::Resizable;
+    };
+
+    enum class WindowEventType : uint8
+    {
+        None = 0,
+        Shown,
+        Hidden,
+        Exposed,
+        Moved,
+        Resized,
+        PixelSizeChanged,
+        Minimized,
+        Maximized,
+        Restored,
+        MouseEnter,
+        MouseLeave,
+        FocusGained,
+        FocusLost,
+        CloseRequested,
+    };
+
+    enum class PlatformEventType : uint8
+    {
+        None,
+        Quit,
+        // Window events (see WindowEvent and WindowEventType)
+        Window,
+    };
+
+    struct ALIMER_API WindowEvent
+    {
+        WindowEventType type{};
+        uint32 window_id{};
+        int32 data1{};
+        int32 data2{};
+    };
+
+    struct ALIMER_API PlatformEvent final
+    {
+        PlatformEventType type = PlatformEventType::None;
+        union
+        {
+            WindowEvent window;
+        };
     };
 }

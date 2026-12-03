@@ -21,3 +21,13 @@ SDLWindow::~SDLWindow()
         _window = nullptr;
     }
 }
+
+void SDLWindow::Show()
+{
+    SDL_ShowWindow(_window);
+}
+
+void SDLWindow::Hide()
+{
+    SDL_HideWindow(_window);
+}

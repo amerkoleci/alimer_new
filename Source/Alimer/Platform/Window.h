@@ -16,7 +16,13 @@ namespace Alimer
         ALIMER_DISABLE_COPY_MOVE(Window);
 
         /// Unique window id
-        [[nodiscard]] virtual uint32_t GetId() const noexcept = 0;
+        [[nodiscard]] virtual uint32 GetId() const noexcept = 0;
+
+        /// Shows the window.
+        virtual void Show() = 0;
+
+        /// Hides the window without destroying it.
+        virtual void Hide() = 0;
 
     protected:
         Window() = default;

@@ -14,11 +14,12 @@ namespace Alimer
         SDLPlatform();
         ~SDLPlatform() override;
 
-        bool Initialize(const String& name) override;
-        void RunMainLoop() override;
+        bool Initialize(StringView name) override;
+        bool PoolEvent(PlatformEvent& evt) noexcept override;
 
         PlatformCapabilities GetCapabilities() const noexcept override { return _capabilities; }
-        std::unique_ptr<Window> CreateWindow(const WindowDesc& desc) override;
+        std::unique_ptr<Window> CreateWindow(const WindowSettings& settings) override;
+        bool OpenUrl(StringView url) noexcept override;
 
     private:
         static bool OnWatchedEvent(void* userdata, SDL_Event* event);
