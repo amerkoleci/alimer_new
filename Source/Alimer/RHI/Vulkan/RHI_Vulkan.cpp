@@ -25,6 +25,11 @@
 
 #define VK_USE_PLATFORM_WAYLAND_KHR
 
+#endif /* defined(_WIN32) */
+
+#define VK_NO_PROTOTYPES
+#include <vulkan/vulkan.h>
+
 #ifdef VK_USE_PLATFORM_XLIB_KHR
 #undef Success
 #undef None
@@ -34,10 +39,6 @@
 #undef False
 #undef True
 #endif
-#endif /* defined(_WIN32) */
-
-#define VK_NO_PROTOTYPES
-#include <vulkan/vulkan.h>
 
 ALIMER_DISABLE_WARNINGS()
 #define VMA_IMPLEMENTATION
